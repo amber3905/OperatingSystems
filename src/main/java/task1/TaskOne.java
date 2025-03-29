@@ -34,19 +34,29 @@ public class TaskOne {
     // To be completed
     public void executeCommands(String inputString) {
         if (inputString == null || inputString.trim().isEmpty()) {
-            return; // Ignore empty input
+            return;
         }
 
         String[] commands = inputString.split("\\|");
-        List<String> intermediateOutput = null; // Stores intermediate output
-
+        List<String> intermediateOutput = null;
         for (String command : commands) {
             command = command.trim();
             String[] parts = command.split(" ");
             String cmd = parts[0];
-            String fileName = parts.length > 1 ? parts[1] : null;
+            String fileName = null;
+            boolean countLinesOnly = false;
+            
+            if (cmd.equals("wc") && parts.length > 1) {
+            	if (parts[1].equals("-l")) {
+            		countLinesOnly = true;
+            		fileName = parts.length > 2 ? parts[2] : null;
+            	} else {
+            		fileName = parts[1];
+            	}
+            } else {
+            	fileName = parts.length > 1 ? parts[1] : null;
+            }
 
-            // If first command, read from file
             if (intermediateOutput == null) {
                 if (fileName == null) {
                     throw new IllegalArgumentException("Missing filename for " + cmd);
@@ -54,7 +64,6 @@ public class TaskOne {
                 intermediateOutput = cat(fileName);
             }
             
-            // Process Commands
             switch (cmd) {
                 case "cat":
                     if (fileName == null) throw new IllegalArgumentException("Missing filename for cat");
@@ -67,24 +76,18 @@ public class TaskOne {
                     intermediateOutput = uniq(intermediateOutput);
                     break;
                 case "wc":
-                    bufferOutput.clear(); // Ensure only one output entry
-                    bufferOutput.add(wc(intermediateOutput, false));
-                    return; // wc should return immediately
+                    bufferOutput.clear();
+                    bufferOutput.add(wc(intermediateOutput, countLinesOnly));
+                    return;
                 default:
-                    throw new IllegalArgumentException("Invalid command: " + cmd);
-            }
-            
+                    throw new IllegalArgumentException("Invalid command " + cmd);
+            }   
         }
-        
-
         if (intermediateOutput != null) {
             bufferOutput.addAll(intermediateOutput);
         }
-        
     }
 
-
-    // more methods can be added 
     private List<String> cat(String filePath) {
         File file = new File(filePath);
         if (!file.exists()) throw new IllegalArgumentException("Invalid file " + filePath);
@@ -108,8 +111,8 @@ public class TaskOne {
         int numChars = 0;
 
         for (String line : lines) {
-            numChars += line.length(); // Correct character count (excluding extra newlines)
-            numWords += line.isEmpty() ? 0 : line.split("\\s+").length; // Correct word count
+            numChars += line.length();
+            numWords += line.isEmpty() ? 0 : line.split("\\s+").length;
         }
 
         if (countLinesOnly) {
@@ -118,9 +121,6 @@ public class TaskOne {
             return numLines + " " + numWords + " " + numChars;
         }
     }
-
-
-
     
     private List<String> sort(List<String> lines) {
         if (lines == null) throw new IllegalArgumentException("No input for sort");
