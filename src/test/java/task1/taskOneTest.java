@@ -3,7 +3,6 @@ package task1;
 
 import org.junit.*;
 import task1.*;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
