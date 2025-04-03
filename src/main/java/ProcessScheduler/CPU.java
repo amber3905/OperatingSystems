@@ -39,8 +39,44 @@ public class CPU extends Thread {
 	 * 
 	 */
 	public void run() {
-		// TODO
+	    if (PCB == null || PCB.getProcessPath() == null) {
+	        System.err.println("Invalid Process Control Block or missing script path");
+	        return;
+	    }
+
+	    try {
+	        long executionTime = PCB.getCPUBurstTime();
+	        TimeUnit.MILLISECONDS.sleep(executionTime);
+
+	        ProcessBuilder processBuilder = new ProcessBuilder("python3", PCB.getProcessPath());
+	        processBuilder.redirectErrorStream(true);
+	        Process process = processBuilder.start();
+	        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+	        StringBuilder output = new StringBuilder();
+	        String line;
+
+	        while ((line = reader.readLine()) != null) {
+	            output.append(line).append("\n");
+	        }
+
+	        process.waitFor();
+
+	        PCB.setPCBResult(output.toString());
+	        PCB.setState("terminated");
+	        PCB.addContextSwitch();
+	        PCB.setExecutionTime();
+
+	        log.add(PCB.getPID() + ": Complete, Context Switches: " + PCB.getContextSwitches() + ", Output: " + PCB.getPCBResult());
+	        
+	    } catch (IOException | InterruptedException e) {
+	        e.printStackTrace();
+	        PCB.setState("terminated");
+	        log.add("Error executing " + PCB.getPID() + ": " + e.getMessage());
+	    } finally {
+	        running = false;
+	    }
 	}
+
 
 	public ProcessControlBlock getPCB() {
 		return this.PCB;

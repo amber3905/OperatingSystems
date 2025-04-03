@@ -25,7 +25,17 @@ public class ProcessCreator implements Runnable {
 	 * Sets arrival time to current system time.
 	 */
 	public void run() {
-		// TODO
+		synchronized (jobQueue) {
+			while (!jobQueue.getQueue().isEmpty()) {
+				ProcessControlBlock pcb = jobQueue.getQueue().poll();
+				if (pcb != null) {
+					pcb.setState("ready");
+					pcb.setArrivalTime(System.currentTimeMillis());
+					readyQueue.add(pcb);
+					log.addPCB(pcb);
+				}
+			}
+		}
 	}
 
 	public JobQueue getJobQueue() {

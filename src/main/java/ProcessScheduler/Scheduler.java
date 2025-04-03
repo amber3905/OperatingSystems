@@ -1,6 +1,7 @@
 package ProcessScheduler;
 
 import java.util.Comparator;
+import java.util.PriorityQueue;
 import java.util.Queue;
 
 public class Scheduler {
@@ -32,6 +33,10 @@ public class Scheduler {
 	public Queue<ProcessControlBlock> getReadyQueue() {
 		return readyQueue;
 	}
+	
+	public EventLog getLog() {
+		return this.log;
+	}
 
 	/**
 	 * Method to add a pcb to ready queue. 
@@ -60,21 +65,78 @@ public class Scheduler {
 	}
 	
 	public void priorityScheduling() {
-		// TODO
+	    if (!getReadyQueue().isEmpty()) {
+	        getReadyQueue().stream()
+	            .sorted(Comparator.comparingInt(ProcessControlBlock::getPriority).reversed())
+	            .forEach(pcb -> {
+	                getReadyQueue().remove(pcb);
+	                pcb.setState("running");
+	                getLog().add("Process " + pcb.getPID() + " is starting execution (Priority Scheduling)");
+
+	                try {
+	                    Thread.sleep(pcb.getCPUBurstTime());
+	                } catch (InterruptedException e) {
+	                    e.printStackTrace();
+	                }
+
+	                pcb.setState("terminated");
+	                getLog().add("Process " + pcb.getPID() + " has completed execution (Priority Scheduling)");
+	            });
+	    }
 	}
 
 	/**
 	 * First Come First Served algorithm.
 	 */
 	public void FCFS() {
-		// TODO
+	    System.out.println("Starting FCFS scheduling...");
+	    while (!readyQueue.isEmpty()) {
+	        ProcessControlBlock pcb = readyQueue.poll();
+	        if (pcb == null) continue;
+	        System.out.println("Processing: " + pcb.getPID());
+
+	        CPU cpu = new CPU(pcb, log);
+	        cpu.start();
+	        try {
+	            cpu.join();
+	        } catch (InterruptedException e) {
+	            Thread.currentThread().interrupt();
+	        }
+
+	        System.out.println("Completed: " + pcb.getPID());
+	    }
+	    System.out.println("FCFS scheduling completed.");
 	}
+
 
 	/**
 	 * Round Robin algorithm.
 	 */
 	public void RR() {
-		// TODO
-
+		if (!getReadyQueue().isEmpty()) {
+			ProcessControlBlock pcb = getReadyQueue().poll();
+			pcb.setState("running");
+	        getLog().add("Process " + pcb.getPID() + " is starting execution (Round Robin)");
+	        long timeSlice = getQuantum();
+	        long burstTime = pcb.getCPUBurstTime();
+	        if (burstTime > timeSlice) {
+	        	try {
+	        		Thread.sleep(timeSlice);
+	        	} catch (InterruptedException e) {
+	        		e.printStackTrace();
+	        	}
+	        	pcb.setCPUBurstTime(burstTime - timeSlice);
+	        	getReadyQueue().add(pcb);
+	            getLog().add("Process " + pcb.getPID() + " did not finish within its time slice and is re-added to the ready queue");
+	        } else {
+	        	try {
+	        		Thread.sleep(burstTime);
+	        	} catch (InterruptedException e) {
+	        		e.printStackTrace();
+	        	}
+	        	pcb.setState("terminated");
+	            getLog().add("Process " + pcb.getPID() + " has completed execution (Round Robin)");
+	        }
+		}
 	}
 }

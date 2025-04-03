@@ -28,8 +28,32 @@ public class Dispatcher implements Runnable {
 	* you should ensure the ready queue cannot be modified while a PCB object is being dispatched.
 	*/
 	public void run() {
-		// TODO
+	    System.out.println("Dispatcher started.");
+	    
+	    while (!readyQueue.isEmpty()) {
+	        if (!dispatched) {
+	            int result = scheduler.runAlgorithm();
+	            dispatched = true;
+
+	            if (result == 1) {
+	                scheduler.getLog().add("FCFS Algorithm executed");
+	            } else if (result == 2) {
+	                scheduler.getLog().add("Round Robin Algorithm executed");
+	            } else if (result == 3) {
+	                scheduler.getLog().add("Priority Scheduling Algorithm executed");
+	            }
+	        }
+
+	        try {
+	            Thread.sleep(100);
+	        } catch (InterruptedException e) {
+	            e.printStackTrace();
+	        }
+	    }
+
+	    System.out.println("Dispatcher exiting.");
 	}
+
 
 
 	public ProcessControlBlock getPCB() {

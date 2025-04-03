@@ -28,16 +28,33 @@ public class JobQueue {
 	 * @throws FileNotFoundException
 	 */
 	public void readFile(String filePath) throws FileNotFoundException {
-		File file = null;
-		// TODO
-		// Read the file...
-		// Check if the file exists
-		// Reads the InputScript file
-		// adds the process from the file to the queue (use addToQueue())
-	   /*  if (!file.exists()) {
-	        throw new FileNotFoundException("The file at path " + filePath + " does not exist.");
-	    }*/
-
+		File file = new File(filePath);
+		if (!file.exists()) {
+            throw new FileNotFoundException("The file at path " + filePath + " does not exist.");
+		}
+		try (Scanner scanner = new Scanner(file)) {
+			while (scanner.hasNextLine()) {
+				String line = scanner.nextLine().trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                	continue;
+                }
+                String[] parts = line.split(",");
+                if (parts.length != 3) {
+                	System.out.println("Invalid line format: " + line);
+                	continue;
+                }
+                String PID = parts[0].trim();
+                int priority;
+                try {
+                	priority = Integer.parseInt(parts[1].trim());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid priority value for process " + PID + ": " + parts[1]);
+                    continue;
+                }
+                String processPathFile = parts[2].trim();
+                addToQueue(PID, priority, processPathFile);
+			}
+		}
 	}
 
 	/** Creates a PCB object and adds it to the jobQueue. 
@@ -46,8 +63,10 @@ public class JobQueue {
 	 * @param processPathFile - specific path of the python file.
 	 */
 	public void addToQueue(String PID, int priority, String processPathFile) {
-		// get the process CPU burst's time, then add to the queue
-		// TODO
+		long burstTime = generateBurst(processPathFile);
+	    ProcessControlBlock pcb = new ProcessControlBlock(PID, priority, burstTime, processPathFile);
+        queue.add(pcb);
+        System.out.println("Added process: " + PID + " with priority: " + priority + " and burst time: " + burstTime + "ms");
 	}
 
 	/** 

@@ -144,7 +144,12 @@ public class ProcessControlBlock {
 	 * this method is called when PCB execution is finished.
 	 */
 	public void setExecutionTime() {
-	    // TODO
+		if (this.arrivalTime > 0) {
+			long currentTime = System.nanoTime();
+			this.executionTime = (currentTime - this.arrivalTime) / 1_000_000;
+		} else {
+			this.executionTime = 0;
+		}
 	}
 
 }
