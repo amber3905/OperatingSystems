@@ -1,8 +1,24 @@
-# COM1032 Coursework Assignment
+# Operating Systems – Command Line & Process Scheduler
 
-The badge below indicates if your submission compiled correctly. It may take some time to update. You can click the badge to see the jobs page and failure traces.
+## Description
+This project was developed for the Operating Systems module. It demonstrates core OS concepts through a Java-based command-line application that executes user commands and simulates process scheduling using multiple algorithms.
 
-You must ensure your project compiles correctly.
+## Technologies
+- Java
+- Eclipse IDE
+- Git/GitHub
 
-[![Pipeline status](https://gitlab.surrey.ac.uk/csee/com1032/2024-25/com1032ab04209/badges/main/pipeline.svg)](https://gitlab.surrey.ac.uk/csee/com1032/2024-25/com1032ab04209/-/jobs/)
+## Features
+- Implemented a command-line interface for user commands
+- Simulated CPU scheduling algorithms: 
+  - First-Come-First-Serve (FCFS)
+  - Priority Scheduling
+  - Round Robin
+- Evaluated performance trade-offs for process execution
+- Practiced object-oriented design in system-level programming
 
+## How to Run
+1. Open the project in Eclipse or your preferred IDE.
+2. Compile and run the main class.
+3. Input commands as prompted in the terminal.
+4. Observe process scheduling outputs and performance metrics.
